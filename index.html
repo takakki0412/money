@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f7f8fa">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Kakeibo">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<title>Kakeibo | 家計簿</title>
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--ink:#20242b;--muted:#858b96;--line:#e9ebef;--accent:#315f52;--accent2:#e7f0ec;--red:#c45d5d;--green:#398267;--shadow:0 8px 28px #20242b0a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;font-size:14px;padding-bottom:calc(82px + env(safe-area-inset-bottom))}
+button,input,select,textarea{font:inherit}button{cursor:pointer}.app{max-width:760px;margin:auto;padding:env(safe-area-inset-top) 16px 20px}
+header{display:flex;justify-content:space-between;align-items:center;padding:18px 2px 14px}.brand{font-weight:750;font-size:20px;letter-spacing:.04em}.eyebrow{font-size:11px;color:var(--muted);letter-spacing:.12em}
+h1{font-size:23px;margin:5px 0 16px}h2{font-size:16px;margin:0 0 14px}.muted{color:var(--muted)}.small{font-size:12px}.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:12px;box-shadow:var(--shadow)}
+.summary{background:#203b34;color:#fff;border:0;padding:19px}.summary .muted{color:#c0d0ca}.balance{font-size:31px;font-weight:750;letter-spacing:-.03em;margin:6px 0 16px}.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:#ffffff12;border-radius:12px;padding:11px}.stat strong{display:block;font-size:18px;margin-top:5px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.btn{border:0;border-radius:12px;padding:12px 15px;background:var(--accent);color:#fff;font-weight:650}.btn.secondary{background:var(--accent2);color:var(--accent)}.btn.ghost{background:#f1f2f4;color:#454b55}.btn.danger{background:#faeeee;color:var(--red)}.btn.smallbtn{padding:8px 11px;font-size:12px}.full{width:100%}
+.tabs{position:fixed;z-index:5;bottom:0;left:0;right:0;background:#ffffffed;backdrop-filter:blur(16px);border-top:1px solid var(--line);padding:8px 8px calc(8px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(5,1fr);max-width:760px;margin:auto}.tab{border:0;background:none;color:#9298a2;font-size:10px;padding:5px 0}.tab span{display:block;font-size:19px;margin-bottom:3px}.tab.active{color:var(--accent);font-weight:750}
+.field{display:grid;gap:6px;margin:12px 0}.field label{font-size:12px;color:#626975;font-weight:650}.field input,.field select,.field textarea{width:100%;border:1px solid var(--line);border-radius:11px;padding:12px;background:#fff;color:var(--ink);min-width:0}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.seg{display:flex;background:#f0f2f3;padding:4px;border-radius:12px;gap:4px}.seg button{flex:1;border:0;border-radius:9px;padding:9px;background:transparent;color:#68707b}.seg button.active{background:#fff;color:var(--accent);font-weight:700;box-shadow:0 1px 4px #0000000c}
+.item{display:flex;align-items:center;gap:11px;padding:12px 0;border-bottom:1px solid var(--line)}.item:last-child{border-bottom:0}.emoji{width:38px;height:38px;border-radius:12px;background:#f1f3f2;display:grid;place-items:center;font-size:18px;flex:none}.itemmain{flex:1;min-width:0}.itemmain strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.amount{font-weight:750;white-space:nowrap}.income{color:var(--green)}.expense{color:var(--ink)}.pending{color:#b47a27}.pill{font-size:10px;border-radius:99px;padding:4px 8px;background:#f3f4f5;color:#667}.pill.paid{background:#e8f3ed;color:#34775d}.pill.wait{background:#fff4df;color:#9a6a1e}
+.chartwrap{display:flex;align-items:center;gap:16px}.donut{width:148px;height:148px;flex:none}.legend{flex:1;min-width:0}.legendrow{display:flex;align-items:center;gap:7px;margin:8px 0;font-size:12px}.dot{width:9px;height:9px;border-radius:50%;flex:none}.legendrow b{margin-left:auto;white-space:nowrap}
+.periods{display:flex;gap:7px;overflow:auto;padding:2px 0 10px}.periods button{white-space:nowrap;border:1px solid var(--line);border-radius:99px;background:#fff;padding:8px 12px;color:#6e7480;font-size:12px}.periods button.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.empty{text-align:center;color:var(--muted);padding:28px 10px}.actions{display:flex;gap:8px;flex-wrap:wrap}.hidden{display:none!important}.notice{background:#f1f5f3;border-radius:12px;padding:11px;color:#52645d;font-size:12px;line-height:1.6}
+.modal{position:fixed;inset:0;background:#1118;z-index:10;display:flex;align-items:flex-end;justify-content:center}.sheet{background:var(--bg);border-radius:22px 22px 0 0;width:100%;max-width:760px;max-height:92dvh;overflow:auto;padding:20px 16px calc(24px + env(safe-area-inset-bottom))}.sheethead{display:flex;justify-content:space-between;align-items:center}.close{border:0;background:#e9ebee;border-radius:50%;width:32px;height:32px;font-size:18px}
+.categorygrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.catbtn{border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px 5px;text-align:center;color:#4d5560}.catbtn.selected{border:2px solid var(--accent);background:var(--accent2);color:var(--accent)}.catbtn span{display:block;font-size:20px;margin-bottom:4px}
+@media(min-width:600px){.modal{align-items:center}.sheet{border-radius:22px;max-height:85vh}.chartwrap{justify-content:flex-start}}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div><div class="eyebrow">PERSONAL FINANCE</div><div class="brand">Kakeibo<span style="color:#668b7d">.</span></div></div><button class="btn ghost smallbtn" id="quickAdd">＋ 記録</button></header>
+<main id="main"></main>
+</div>
+<nav class="tabs">
+<button class="tab active" data-tab="home"><span>⌂</span>ホーム</button>
+<button class="tab" data-tab="analysis"><span>◔</span>分析</button>
+<button class="tab" data-tab="add"><span>＋</span>登録</button>
+<button class="tab" data-tab="history"><span>▤</span>履歴</button>
+<button class="tab" data-tab="settings"><span>⚙</span>設定</button>
+</nav>
+<div id="modalRoot"></div>
+<script>
+const $=s=>document.querySelector(s), yen=n=>'¥'+Number(n||0).toLocaleString('ja-JP'), pad=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`};
+const nowTime=()=>{const d=new Date();return `${pad(d.getHours())}:${pad(d.getMinutes())}`};
+const monthKey=d=>d.slice(0,7);
+const defaultCats=[
+ {name:'食費',type:'expense',icon:'🍚',color:'#5e927e'},{name:'カフェ',type:'expense',icon:'☕',color:'#d69b55'},
+ {name:'交通費',type:'expense',icon:'🚃',color:'#6f91c5'},{name:'買い物',type:'expense',icon:'🛍️',color:'#aa83bd'},
+ {name:'住居費',type:'expense',icon:'🏠',color:'#8c9b6a'},{name:'保険',type:'expense',icon:'🛡️',color:'#c47b7b'},
+ {name:'光熱費',type:'expense',icon:'💡',color:'#d3b64e'},{name:'通信費',type:'expense',icon:'📱',color:'#699bb0'},
+ {name:'医療費',type:'expense',icon:'🏥',color:'#d88e9e'},{name:'娯楽',type:'expense',icon:'🎮',color:'#8b85bd'},
+ {name:'衣服',type:'expense',icon:'👔',color:'#b28a68'},{name:'車関連',type:'expense',icon:'🚗',color:'#7e929d'},
+ {name:'その他',type:'expense',icon:'📦',color:'#9a9da4'},
+ {name:'給与',type:'income',icon:'💴',color:'#398267'},{name:'賞与',type:'income',icon:'🎁',color:'#6d9e75'},
+ {name:'副収入',type:'income',icon:'＋',color:'#6795a6'},{name:'その他',type:'income',icon:'📥',color:'#9299a1'}
+];
+let db, state={tab:'home',type:'expense',period:'month',selectedCat:'',editing:null,historyMonth:'all'};
+function openDB(){return new Promise((resolve,reject)=>{const r=indexedDB.open('kakeibo-local-v1',1);r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore('transactions',{keyPath:'id'});d.createObjectStore('recurring',{keyPath:'id'});d.createObjectStore('meta',{keyPath:'key'});};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});}
+function store(name,mode='readonly'){return db.transaction(name,mode).objectStore(name)}
+function all(name){return new Promise((res,rej)=>{const r=store(name).getAll();r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});}
+function put(name,obj){return new Promise((res,rej)=>{let settled=false;const tx=db.transaction(name,'readwrite');const req=tx.objectStore(name).put(obj);req.onerror=()=>{if(!settled){settled=true;rej(req.error||new Error('書き込み要求に失敗しました'));}};tx.oncomplete=()=>{if(!settled){settled=true;res(obj.id||obj.key);}};tx.onerror=()=>{if(!settled){settled=true;rej(tx.error||new Error('保存トランザクションに失敗しました'));}};tx.onabort=()=>{if(!settled){settled=true;rej(tx.error||new Error('保存処理が中断されました'));}};});}
+function del(name,id){return new Promise((res,rej)=>{const r=store(name,'readwrite').delete(id);r.onsuccess=()=>res();r.onerror=()=>rej(r.error);});}
+const uid=()=>crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random();
+async function getCats(){const x=await new Promise(res=>{const r=store('meta').get('categories');r.onsuccess=()=>res(r.result?.value);});return x||defaultCats;}
+async function saveCats(c){await put('meta',{key:'categories',value:c});}
+async function ensureRecurring(){
+ const templates=await all('recurring'), txs=await all('transactions'), now=new Date();
+ for(const t of templates){if(!t.active)continue;
+  const start=new Date((t.startMonth||monthKey(today()))+'-01T12:00:00');
+  const end=t.endMonth?new Date(t.endMonth+'-01T12:00:00'):new Date(now.getFullYear(),now.getMonth()+1,1);
+  for(let d=new Date(start);d<=now && d<=end;d.setMonth(d.getMonth()+1)){
+   const yy=d.getFullYear(),mm=d.getMonth(),day=Math.min(t.day,new Date(yy,mm+1,0).getDate()),date=`${yy}-${pad(mm+1)}-${pad(day)}`;
+   const key=`${t.id}_${monthKey(date)}`;
+   if(!txs.some(x=>x.recurringKey===key)){
+    await put('transactions',{id:uid(),type:'expense',amount:Number(t.amount),category:t.category,date,time:t.time||'09:00',title:t.name,payment:t.payment||'',memo:'固定支出',status:'pending',recurringKey:key,createdAt:Date.now()});
+   }
+  }
+ }
+}
+function fmtDate(s){return s.replaceAll('-','/')}
+function moneyTotal(items,type){return items.filter(x=>x.type===type&&x.status!=='pending').reduce((a,x)=>a+Number(x.amount),0)}
+function monthRange(){const d=new Date();return `${d.getFullYear()}-${pad(d.getMonth()+1)}`;}
+function dateMatches(date,p){const d=new Date(date+'T12:00:00'),n=new Date();if(p==='all')return true;if(p==='month')return monthKey(date)===monthRange();if(p==='last')return monthKey(date)===`${n.getMonth()===0?n.getFullYear()-1:n.getFullYear()}-${pad(n.getMonth()===0?12:n.getMonth())}`;if(p==='7')return (n-d)/86400000<=7&&(n-d)/86400000>=0;if(p==='30')return (n-d)/86400000<=30&&(n-d)/86400000>=0;if(p==='year')return d.getFullYear()===n.getFullYear();return true;}
+async function render(){
+ const main=$('#main'),txs=(await all('transactions')).sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time)),cats=await getCats();
+ document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===state.tab));
+ if(state.tab==='home'){
+  const m=txs.filter(x=>monthKey(x.date)===monthRange()),inc=moneyTotal(m,'income'),exp=moneyTotal(m,'expense');
+  main.innerHTML=`<h1>おかえりなさい。</h1><section class="card summary"><div class="muted small">今月の収支</div><div class="balance">${yen(inc-exp)}</div><div class="stats"><div class="stat"><span class="muted small">収入</span><strong>${yen(inc)}</strong></div><div class="stat"><span class="muted small">支出</span><strong>${yen(exp)}</strong></div></div></section>
+  <section class="card"><div class="row"><h2>今月の支出内訳</h2><button class="btn ghost smallbtn" data-go="analysis">詳細 →</button></div>${chartMarkup(m.filter(x=>x.type==='expense'&&x.status!=='pending'),cats)}</section>
+  <section class="card"><div class="row"><h2>最近の記録</h2><button class="btn ghost smallbtn" data-go="history">すべて見る →</button></div>${txs.filter(x=>x.status!=='pending').slice(0,5).map(x=>itemMarkup(x,cats)).join('')||'<div class="empty">まだ記録がありません</div>'}</section>
+  <section class="card"><div class="row"><h2>支払予定</h2><span class="pill wait">未払い</span></div>${txs.filter(x=>x.status==='pending').sort((a,b)=>a.date.localeCompare(b.date)).slice(0,5).map(x=>itemMarkup(x,cats,true)).join('')||'<div class="empty">未払いの予定はありません</div>'}</section>`;
+ }else if(state.tab==='analysis'){
+  const selected=txs.filter(x=>x.type==='expense'&&x.status!=='pending'&&dateMatches(x.date,state.period));
+  const total=selected.reduce((a,x)=>a+Number(x.amount),0);
+  main.innerHTML=`<h1>支出分析</h1><div class="periods">${[['month','今月'],['last','先月'],['7','7日間'],['30','30日間'],['year','今年'],['all','全期間']].map(([v,l])=>`<button data-period="${v}" class="${state.period===v?'active':''}">${l}</button>`).join('')}</div><section class="card"><div class="muted small">選択期間の支出合計</div><div class="balance" style="color:var(--ink)">${yen(total)}</div>${chartMarkup(selected,cats)}</section><section class="card"><h2>カテゴリー別明細</h2>${categoryTotals(selected,cats)}</section><section class="card"><h2>期間を指定</h2><div class="grid2"><div class="field"><label>開始日</label><input type="date" id="fromDate"></div><div class="field"><label>終了日</label><input type="date" id="toDate"></div></div><button class="btn full" id="applyRange">この期間で表示</button></section>`;
+ }else if(state.tab==='add'){main.innerHTML=entryForm(cats);}
+ else if(state.tab==='history'){
+  main.innerHTML=`<h1>取引履歴</h1><div class="field"><label>年月で絞り込み</label><input type="month" id="historyMonth" value="${state.historyMonth==='all'?'':state.historyMonth}"></div><button class="btn ghost smallbtn" id="clearMonth">全期間を表示</button><section class="card">${txs.filter(x=>state.historyMonth==='all'||monthKey(x.date)===state.historyMonth).map(x=>itemMarkup(x,cats,true)).join('')||'<div class="empty">該当する記録はありません</div>'}</section>`;
+ }else{const recurring=await all('recurring');main.innerHTML=settingsMarkup(recurring,cats);}
+}
+function chartMarkup(items,cats){
+ const totals=categoryTotalsArray(items,cats),sum=totals.reduce((a,x)=>a+x.amount,0);if(!sum)return '<div class="empty">この期間の支出はありません</div>';
+ let offset=0;const circ=2*Math.PI*48;let paths=totals.map(x=>{const len=x.amount/sum*circ,p=`<circle cx="60" cy="60" r="48" fill="none" stroke="${x.color}" stroke-width="17" stroke-dasharray="${len} ${circ-len}" stroke-dashoffset="${-offset}" transform="rotate(-90 60 60)"/>`;offset+=len;return p;}).join('');
+ return `<div class="chartwrap"><svg class="donut" viewBox="0 0 120 120"><circle cx="60" cy="60" r="48" fill="none" stroke="#eef0f1" stroke-width="17"/>${paths}<text x="60" y="57" text-anchor="middle" font-size="9" fill="#89919a">合計</text><text x="60" y="70" text-anchor="middle" font-size="12" font-weight="700" fill="#20242b">${yen(sum)}</text></svg><div class="legend">${totals.slice(0,6).map(x=>`<div class="legendrow"><i class="dot" style="background:${x.color}"></i><span>${x.icon} ${x.name}</span><b>${Math.round(x.amount/sum*100)}%</b></div>`).join('')}</div></div>`;
+}
+function categoryTotalsArray(items,cats){const map={};items.forEach(x=>{map[x.category]=(map[x.category]||0)+Number(x.amount)});return Object.entries(map).map(([name,amount])=>{const c=cats.find(z=>z.name===name&&z.type==='expense')||{};return{name,amount,color:c.color||'#999',icon:c.icon||'•'};}).sort((a,b)=>b.amount-a.amount);}
+function categoryTotals(items,cats){const a=categoryTotalsArray(items,cats);return a.map(x=>`<div class="item"><div class="emoji">${x.icon}</div><div class="itemmain"><strong>${x.name}</strong><span class="muted small">${items.length?Math.round(x.amount/items.reduce((s,t)=>s+Number(t.amount),0)*100):0}%</span></div><b class="amount">${yen(x.amount)}</b></div>`).join('')||'<div class="empty">データがありません</div>';}
+function itemMarkup(x,cats,actions=false){const c=cats.find(z=>z.name===x.category&&z.type===x.type)||{};return `<div class="item"><div class="emoji">${c.icon||'•'}</div><div class="itemmain"><strong>${esc(x.title||x.category)}</strong><span class="muted small">${fmtDate(x.date)} ${x.time||''} ・ ${x.category}</span>${x.status==='pending'?'<div><span class="pill wait">支払予定</span></div>':''}</div><div style="text-align:right"><div class="amount ${x.type==='income'?'income':''}">${x.type==='income'?'+':'-'}${yen(x.amount)}</div>${actions?`<div class="actions" style="justify-content:flex-end;margin-top:5px">${x.status==='pending'?`<button class="btn secondary smallbtn" data-paid="${x.id}">支払済み</button>`:''}<button class="btn ghost smallbtn" data-edit="${x.id}">編集</button><button class="btn danger smallbtn" data-delete="${x.id}">削除</button></div>`:''}</div></div>`;}
+function entryForm(cats,x=null){const type=x?.type||state.type,cs=cats.filter(c=>c.type===type);return `<h1>${x?'記録を編集':'収支を記録'}</h1><section class="card"><div class="seg"><button type="button" data-type="expense" class="${type==='expense'?'active':''}">支出</button><button type="button" data-type="income" class="${type==='income'?'active':''}">収入</button></div><div id="entryForm"><input type="hidden" name="id" value="${x?.id||''}"><div class="field"><label>金額（円）</label><input name="amount" type="number" min="1" inputmode="numeric" placeholder="例：1280" required value="${x?.amount||''}"></div><div class="field"><label>カテゴリー</label><div class="categorygrid">${cs.map(c=>`<button type="button" class="catbtn ${((x?.category||state.selectedCat)===c.name)?'selected':''}" data-cat="${esc(c.name)}"><span>${c.icon}</span>${c.name}</button>`).join('')}</div><input type="hidden" name="category" value="${esc(x?.category||state.selectedCat||cs[0]?.name||'')}" required></div><div class="field"><label>内容・店舗名</label><input name="title" placeholder="例：スーパー、家賃" value="${esc(x?.title||'')}"></div><div class="grid2"><div class="field"><label>日付</label><input name="date" type="date" value="${x?.date||today()}" required></div><div class="field"><label>時間</label><input name="time" type="time" value="${x?.time||nowTime()}" required></div></div><div class="field"><label>支払方法</label><select name="payment"><option value="">未設定</option>${['現金','クレジットカード','デビットカード','交通系IC','電子マネー','口座振替','その他'].map(v=>`<option ${x?.payment===v?'selected':''}>${v}</option>`).join('')}</select></div><div class="field"><label>メモ（任意）</label><textarea name="memo" rows="2">${esc(x?.memo||'')}</textarea></div><button class="btn full" type="button" onclick="saveEntry()">${x?'変更を保存':'記録する'}</button></div></section><section class="card"><h2>レシートから登録</h2><p class="muted small">レシートを撮影すると、合計金額・店舗名・日付を読み取ります。読み取り結果は保存前に確認できます。</p><input type="file" id="receiptFile" accept="image/*" capture="environment"><div id="ocrStatus" class="small muted"></div><div id="ocrResult"></div></section>`;}
+function settingsMarkup(rs,cats){return `<h1>設定</h1><section class="card"><div class="row"><h2>固定支出</h2><button class="btn smallbtn" id="addRecurring">＋ 追加</button></div><p class="muted small">毎月の支払日になると「支払予定」を作成します。支払済みにすると支出実績に反映されます。</p>${rs.map(r=>`<div class="item"><div class="emoji">🔁</div><div class="itemmain"><strong>${esc(r.name)}</strong><span class="muted small">毎月${r.day}日・${r.category}・${r.active?'有効':'停止中'}</span></div><b class="amount">${yen(r.amount)}</b><button class="btn ghost smallbtn" data-rec-edit="${r.id}">編集</button></div>`).join('')||'<div class="empty">固定支出はまだありません</div>'}</section><section class="card"><h2>データのバックアップ</h2><p class="muted small">データはこのiPhone内に保存されています。定期的にバックアップしてください。</p><div class="actions"><button class="btn secondary" id="exportData">JSONを書き出す</button><label class="btn ghost">バックアップを復元<input id="importData" type="file" accept=".json,application/json" hidden></label></div></section><section class="card"><h2>データについて</h2><div class="notice">このアプリは家計簿データを外部サーバーへ送信しません。ブラウザのデータ消去や端末故障に備えて、バックアップを保管してください。レシートOCRは端末内で実行します（OCRエンジンの初回取得には通信が必要です）。</div></section><section class="card"><h2>カテゴリー</h2><p class="muted small">Ver.1では初期カテゴリーを利用できます。カスタムカテゴリー管理は次の拡張項目です。</p>${cats.map(c=>`<div class="item"><div class="emoji">${c.icon}</div><div class="itemmain"><strong>${c.name}</strong><span class="muted small">${c.type==='income'?'収入':'支出'}</span></div></div>`).join('')}</section><div class="muted small" style="text-align:center;padding:8px">Kakeibo PWA · Ver.1.4</div>`;}
+function recurringForm(r=null,cats){const expense=cats.filter(c=>c.type==='expense');return `<div class="modal"><div class="sheet"><div class="sheethead"><h2>固定支出${r?'を編集':'を追加'}</h2><button class="close" id="closeModal">×</button></div><div id="recForm"><input type="hidden" name="id" value="${r?.id||''}"><div class="field"><label>名称</label><input name="name" required placeholder="例：家賃、生命保険料" value="${esc(r?.name||'')}"></div><div class="field"><label>金額（円）</label><input name="amount" type="number" min="1" required value="${r?.amount||''}"></div><div class="grid2"><div class="field"><label>カテゴリー</label><select name="category">${expense.map(c=>`<option ${r?.category===c.name?'selected':''}>${c.name}</option>`).join('')}</select></div><div class="field"><label>毎月の支払日</label><input name="day" type="number" min="1" max="31" required value="${r?.day||27}"></div></div><div class="field"><label>開始年月</label><input name="startMonth" type="month" required value="${r?.startMonth||monthRange()}"></div><div class="field"><label>終了年月（任意）</label><input name="endMonth" type="month" value="${r?.endMonth||''}"></div><div class="field"><label>支払方法</label><select name="payment"><option value="">未設定</option>${['口座振替','クレジットカード','現金','その他'].map(v=>`<option ${r?.payment===v?'selected':''}>${v}</option>`).join('')}</select></div><label class="small"><input name="active" type="checkbox" ${r?.active!==false?'checked':''}> 有効にする</label><button type="button" class="btn full" style="margin-top:16px" onclick="saveRecurring()">保存</button>${r?`<button type="button" class="btn danger full" id="deleteRecurring" style="margin-top:8px">この固定支出を削除</button>`:''}</form></div></div>`;}
+function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function showModal(html){$('#modalRoot').innerHTML=html;}
+document.addEventListener('click',async e=>{
+ const t=e.target.closest('button');
+ if(!t)return;
+ if(t.dataset.tab){state.tab=t.dataset.tab;await render();}
+ if(t.dataset.go){state.tab=t.dataset.go;await render();}
+ if(t.id==='quickAdd'){state.tab='add';state.editing=null;await render();}
+ if(t.dataset.type){state.type=t.dataset.type;state.selectedCat='';await render();}
+ if(t.dataset.cat){state.selectedCat=t.dataset.cat;document.querySelectorAll('.catbtn').forEach(b=>b.classList.toggle('selected',b===t));$('input[name=category]').value=t.dataset.cat;}
+ if(t.dataset.period){state.period=t.dataset.period;await render();}
+ if(t.dataset.edit){const x=(await all('transactions')).find(z=>z.id===t.dataset.edit);state.tab='add';state.editing=x;state.type=x.type;await render();}
+ if(t.dataset.delete){if(confirm('この記録を削除しますか？')){await del('transactions',t.dataset.delete);await render();}}
+ if(t.dataset.paid){const x=(await all('transactions')).find(z=>z.id===t.dataset.paid);x.status='paid';await put('transactions',x);await render();}
+ if(t.id==='clearMonth'){state.historyMonth='all';await render();}
+ if(t.id==='applyRange'){const a=$('#fromDate').value,b=$('#toDate').value;if(!a||!b||a>b){alert('開始日と終了日を正しく指定してください');return;}state.period='custom';const tx=await all('transactions');const cats=await getCats();const selected=tx.filter(x=>x.type==='expense'&&x.status!=='pending'&&x.date>=a&&x.date<=b);$('#main').innerHTML=`<h1>支出分析</h1><div class="muted small">${fmtDate(a)}〜${fmtDate(b)}</div><section class="card"><div class="balance" style="color:var(--ink)">${yen(selected.reduce((s,x)=>s+Number(x.amount),0))}</div>${chartMarkup(selected,cats)}</section><section class="card"><h2>カテゴリー別明細</h2>${categoryTotals(selected,cats)}</section>`;}
+ if(t.id==='addRecurring'){showModal(recurringForm(null,await getCats()));}
+ if(t.id==='closeModal')$('#modalRoot').innerHTML='';
+ if(t.dataset.recEdit){const r=(await all('recurring')).find(x=>x.id===t.dataset.recEdit);showModal(recurringForm(r,await getCats()));}
+ if(t.id==='deleteRecurring'){const id=$('input[name=id]').value;if(confirm('この固定支出を削除しますか？（登録済みの過去の支出は残ります）')){await del('recurring',id);$('#modalRoot').innerHTML='';await ensureRecurring();await render();}}
+});
+async function saveEntry(){
+ const root=$('#entryForm'); if(!root)return;
+ const button=root.querySelector('button[onclick="saveEntry()"]');
+ if(button){button.disabled=true;button.textContent='保存中…';}
+ try{
+  const value=name=>root.querySelector(`[name="${name}"]`)?.value ?? '';
+  const id=String(value('id')||uid()),old=state.editing;
+  const record={id,type:state.type,amount:Number(value('amount')),category:String(value('category')),title:String(value('title')||value('category')),date:String(value('date')),time:String(value('time')),payment:String(value('payment')),memo:String(value('memo')),status:old?.status||'paid',createdAt:old?.createdAt||Date.now()};
+  if(!Number.isFinite(record.amount)||record.amount<=0||!record.category||!record.date||!record.time)throw new Error('金額・カテゴリー・日付・時間を確認してください');
+  await put('transactions',record);
+  const saved=(await all('transactions')).find(x=>x.id===id);
+  if(!saved)throw new Error('保存後のデータ確認に失敗しました');
+  state.editing=null;state.tab='home';await render();
+ }catch(err){console.error('Kakeibo entry save error:',err);alert('保存できませんでした。\n'+(err?.message||String(err)));}
+ finally{if(button?.isConnected){button.disabled=false;button.textContent='記録する';}}
+}
+async function saveRecurring(){
+ const root=$('#recForm'); if(!root)return;
+ const button=root.querySelector('button[onclick="saveRecurring()"]');
+ if(button){button.disabled=true;button.textContent='保存中…';}
+ try{
+  const value=name=>root.querySelector(`[name="${name}"]`)?.value ?? '';
+  const id=String(value('id')||uid());
+  const record={id,name:String(value('name')),amount:Number(value('amount')),category:String(value('category')),day:Math.min(31,Math.max(1,Number(value('day')))),startMonth:String(value('startMonth')),endMonth:String(value('endMonth')),payment:String(value('payment')),active:!!root.querySelector('[name="active"]')?.checked};
+  if(!record.name||!Number.isFinite(record.amount)||record.amount<=0||!record.startMonth)throw new Error('名称・金額・開始年月を確認してください');
+  await put('recurring',record);
+  const saved=(await all('recurring')).find(x=>x.id===id);
+  if(!saved)throw new Error('固定支出の保存後確認に失敗しました');
+  $('#modalRoot').innerHTML='';await ensureRecurring();await render();
+ }catch(err){console.error('Kakeibo recurring save error:',err);alert('保存できませんでした。\n'+(err?.message||String(err)));}
+ finally{if(button?.isConnected){button.disabled=false;button.textContent='保存';}}
+}
+window.saveEntry=saveEntry;window.saveRecurring=saveRecurring;
+
+document.addEventListener('change',async e=>{
+ if(e.target.id==='historyMonth'){state.historyMonth=e.target.value||'all';await render();}
+ if(e.target.id==='receiptFile'&&e.target.files[0])readReceipt(e.target.files[0]);
+ if(e.target.id==='importData'&&e.target.files[0])restoreBackup(e.target.files[0]);
+});
+async function readReceipt(file){
+ const status=$('#ocrStatus'),out=$('#ocrResult');status.textContent='画像を準備しています…';out.innerHTML='';
+ try{
+  if(!window.Tesseract){status.textContent='OCRエンジンを読み込んでいます（初回は通信が必要です）';await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js');}
+  const worker=await Tesseract.createWorker('jpn+eng',1,{logger:m=>{if(m.status==='recognizing text')status.textContent=`文字を読み取り中… ${Math.round(m.progress*100)}%`;}});
+  const result=await worker.recognize(file);await worker.terminate();const text=result.data.text;
+  const lines=text.split(/\n/).map(s=>s.trim()).filter(Boolean);
+  let amount=0;for(const line of lines){if(/合計|お買上|お支払|総額|TOTAL/i.test(line)){const nums=line.match(/[0-9][0-9,]*/g);if(nums){const n=Number(nums[nums.length-1].replaceAll(',',''));if(n>amount)amount=n;}}}
+  if(!amount){const nums=[...text.matchAll(/[¥￥]?\s*([0-9]{1,3}(?:,[0-9]{3})+|[0-9]{3,})\s*円?/g)].map(m=>Number(m[1].replaceAll(',',''))).filter(n=>n<10000000);amount=nums.length?Math.max(...nums):0;}
+  let date=today();const dm=text.match(/(20\d{2})[年\/.-]\s*(\d{1,2})[月\/.-]\s*(\d{1,2})/);if(dm)date=`${dm[1]}-${pad(dm[2])}-${pad(dm[3])}`;
+  const storeName=lines.find(l=>/[ァ-ヶ一-龠]/.test(l)&&l.length<35&&!/合計|小計|税|電話|登録番号/.test(l))||'レシート';
+  status.textContent='読み取りが完了しました。内容を確認してください。';
+  out.innerHTML=`<div class="field"><label>店舗名</label><input id="ocrStore" value="${esc(storeName)}"></div><div class="grid2"><div class="field"><label>合計金額</label><input id="ocrAmount" type="number" value="${amount||''}"></div><div class="field"><label>日付</label><input id="ocrDate" type="date" value="${date}"></div></div><button class="btn full" id="useOcr">この内容で入力欄に反映</button>`;
+ }catch(err){status.textContent='読み取りに失敗しました。明るい場所で撮影し直すか、手入力してください。';console.error(err);}
+}
+function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s);});}
+document.addEventListener('click',e=>{if(e.target.id==='useOcr'){const amount=$('#ocrAmount').value;const date=$('#ocrDate').value;const title=$('#ocrStore').value;document.querySelector('[name=amount]').value=amount;document.querySelector('[name=date]').value=date;document.querySelector('[name=title]').value=title;document.querySelector('[name=category]').value='食費';document.querySelectorAll('.catbtn').forEach(b=>b.classList.toggle('selected',b.dataset.cat==='食費'));window.scrollTo({top:0,behavior:'smooth'});}});
+$('#main').addEventListener('click',async e=>{});
+document.addEventListener('click',async e=>{
+ if(e.target.id==='exportData'){const data={app:'Kakeibo',version:1,exportedAt:new Date().toISOString(),transactions:await all('transactions'),recurring:await all('recurring'),categories:await getCats()};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`kakeibo-backup-${today()}.json`;a.click();URL.revokeObjectURL(a.href);}
+});
+async function restoreBackup(file){try{const data=JSON.parse(await file.text());if(!Array.isArray(data.transactions)||!Array.isArray(data.recurring))throw Error('形式');if(!confirm('現在のデータをバックアップ内容で置き換えます。よろしいですか？'))return;for(const name of ['transactions','recurring']){await new Promise((res,rej)=>{const tx=db.transaction(name,'readwrite');tx.objectStore(name).clear();tx.oncomplete=res;tx.onerror=rej;});for(const x of data[name])await put(name,x);}if(data.categories)await saveCats(data.categories);alert('復元しました');await ensureRecurring();await render();}catch(e){alert('バックアップを読み込めませんでした。正しいJSONファイルを選択してください。');}}
+(async()=>{try{db=await openDB();await ensureRecurring();await render();if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});}catch(e){$('#main').innerHTML='<div class="card">データベースを初期化できませんでした。Safariで開き直してください。</div>';console.error(e);}})();
+</script>
+</body></html>
